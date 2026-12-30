@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -113,6 +115,17 @@ class Settings:
             data_dir = root / data_dir
         jobs_dir = data_dir / "jobs"
         jobs_dir.mkdir(parents=True, exist_ok=True)
+        # YouTube cookies can be given as a base64 env var on hosts that do
+        # not keep files across restarts.
+        cookies_file = os.getenv("YTDLP_COOKIES_FILE", "").strip()
+        cookies_b64 = os.getenv("YTDLP_COOKIES_B64", "").strip()
+        if not cookies_file and cookies_b64:
+            try:
+                cookie_path = data_dir / "cookies.txt"
+                cookie_path.write_bytes(base64.b64decode(cookies_b64))
+                cookies_file = str(cookie_path)
+            except (binascii.Error, OSError, ValueError):
+                cookies_file = ""
         return cls(
             base_dir=root,
             data_dir=data_dir,
@@ -141,7 +154,7 @@ class Settings:
             llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
             llm_base_url=os.getenv("LLM_BASE_URL", "").strip().rstrip("/"),
             llm_model=os.getenv("LLM_MODEL", "").strip(),
-            cookies_file=os.getenv("YTDLP_COOKIES_FILE", "").strip(),
+            cookies_file=cookies_file,
             allowed_hosts=tuple(
                 host.strip().lower()
                 for host in os.getenv("ALLOWED_HOSTS", "").split(",")
