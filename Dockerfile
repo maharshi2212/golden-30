@@ -15,6 +15,8 @@ WORKDIR /app
 # add ffprobe, which yt-dlp needs to fetch only the selected video parts.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ffmpeg nodejs \
+    && (command -v node >/dev/null || ln -sf "$(command -v nodejs)" /usr/local/bin/node) \
+    && node --version \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt ./
