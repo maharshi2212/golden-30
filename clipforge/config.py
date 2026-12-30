@@ -39,6 +39,12 @@ class Settings:
     clip_seconds: float = 30.0
     clip_count: int = 6
 
+    # Clip output and rendering. Small servers need a lower height, one clip
+    # at a time, and the speech model freed before cutting.
+    clip_height: int = 2160
+    render_workers: int = 3
+    release_whisper: bool = False
+
     # Transcription: auto = Groq when a key is present, otherwise local Whisper.
     transcriber: str = "auto"  # auto | groq | local | off
     groq_api_key: str = ""
@@ -120,6 +126,9 @@ class Settings:
             cleanup_hours=max(1, _int_env("CLEANUP_HOURS", 24)),
             max_workers=max(1, min(4, _int_env("MAX_WORKERS", 1))),
             clip_count=max(1, min(20, _int_env("CLIP_COUNT", 6))),
+            clip_height=max(360, min(2160, _int_env("CLIP_HEIGHT", 2160))),
+            render_workers=max(1, min(3, _int_env("RENDER_WORKERS", 3))),
+            release_whisper=os.getenv("RELEASE_WHISPER", "").strip().lower() in {"1", "true", "yes", "on"},
             transcriber=_choice_env("TRANSCRIBER", "auto", {"auto", "groq", "local", "off"}),
             groq_api_key=os.getenv("GROQ_API_KEY", "").strip(),
             groq_base_url=os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1").strip().rstrip("/"),

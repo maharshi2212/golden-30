@@ -14,5 +14,11 @@ services:
         value: "0"
       - key: WHISPER_MODEL
         value: tiny
+      - key: RENDER_WORKERS
+        value: "1"
+      - key: RELEASE_WHISPER
+        value: "1"
+      - key: CLIP_HEIGHT
+        value: "1080"
       - key: GROQ_API_KEY
         sync: false

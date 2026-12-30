@@ -18,6 +18,7 @@ from .media import (
     extract_energy_profile,
     get_ffmpeg,
     probe_duration,
+    release_whisper_models,
     render_clip,
     transcribe_groq,
     transcribe_local,
@@ -224,6 +225,8 @@ def process_job(manager: JobManager, job_id: str, settings: Settings) -> None:
 
         picks = picks[: max(1, min(len(picks), clip_count))]
         total_clips = len(picks)
+        if settings.release_whisper:
+            release_whisper_models()
         is_full_video = duration <= settings.clip_seconds + 0.05 and total_clips == 1
         manager.update(
             job_id,
@@ -277,11 +280,12 @@ def process_job(manager: JobManager, job_id: str, settings: Settings) -> None:
                 length,
                 vertical=vertical,
                 poster_path=job_dir / ("poster.jpg" if number == 1 else f"poster-{number}.jpg"),
+                height=settings.clip_height,
             )
             return index, render
 
         renders: dict[int, object] = {}
-        with ThreadPoolExecutor(max_workers=max(1, min(3, total_clips))) as pool:
+        with ThreadPoolExecutor(max_workers=max(1, min(settings.render_workers, total_clips))) as pool:
             futures = [pool.submit(render_one, index) for index in range(total_clips)]
             for done_count, future in enumerate(as_completed(futures), start=1):
                 index, render = future.result()

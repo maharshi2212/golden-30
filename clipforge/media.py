@@ -869,6 +869,15 @@ def transcribe_local(
     return segments, language
 
 
+def release_whisper_models() -> None:
+    """Unload cached Whisper models so their memory can be reused."""
+    import gc
+
+    with _WHISPER_LOCK:
+        _WHISPER_MODELS.clear()
+    gc.collect()
+
+
 def transcribe_groq(
     ffmpeg: str,
     wav_path: Path,
@@ -1053,6 +1062,7 @@ def render_clip(
     *,
     vertical: bool = False,
     poster_path: Path | None = None,
+    height: int = 2160,
 ) -> RenderResult:
     """Cut a frame-accurate, re-encoded MP4 and a poster frame.
 
@@ -1065,15 +1075,17 @@ def render_clip(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_clip = out_path.with_name(out_path.stem + ".next" + out_path.suffix)
 
-    # Every clip is delivered in 4K: 2160 tall for the original frame,
-    # 2160x3840 for the vertical 9:16 frame.
+    # Clips are delivered in 4K by default: 2160 tall for the original frame,
+    # 2160x3840 for the vertical 9:16 frame. CLIP_HEIGHT lowers this.
+    height = max(360, min(2160, int(height)))
     if vertical:
+        v_height = max(640, int(round(height * 16 / 9 / 2)) * 2)
         video_filter = (
-            "scale=2160:3840:force_original_aspect_ratio=increase,"
-            "crop=2160:3840,setsar=1"
+            f"scale={height}:{v_height}:force_original_aspect_ratio=increase,"
+            f"crop={height}:{v_height},setsar=1"
         )
     else:
-        video_filter = "scale=-2:2160,setsar=1"
+        video_filter = f"scale=-2:{height},setsar=1"
 
     def build_command(encoder_args: list[str]) -> list[str]:
         return [
@@ -1089,6 +1101,8 @@ def render_clip(
         ]
 
     software_args = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20"]
+    if height < 2160:
+        software_args += ["-threads", "2"]
     fast_args = _hardware_video_args(ffmpeg)
     encoder_options = [fast_args, software_args] if fast_args else [software_args]
     detail = ""
