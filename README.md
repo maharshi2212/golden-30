@@ -11,7 +11,7 @@ Run `python start.py`. The app opens at http://127.0.0.1:3000.
 1. Make a free Back4App account: https://www.back4app.com/
 2. Open the Back4App dashboard and create a **Container** app.
 3. Connect your GitHub account and choose the repository `golden-30`.
-4. Set the container port to `7860` and the health check path to `/api/health`.
+4. Set the container port to `8080` and the health check path to `/api/health`.
 5. Add these environment variables in the Back4App dashboard:
    - `HOST` = `0.0.0.0`
    - `DATA_DIR` = `/app/data`
