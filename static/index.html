@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Golden 30 — Turn any video link into six golden 30-second clips</title>
+  <meta name="description" content="Paste a video link. Golden 30 watches, listens, and cuts the six most shareable 30-second moments into ready-to-post MP4s.">
+  <meta name="theme-color" content="#0b0b0d">
+  <meta property="og:title" content="Golden 30 — One link. Six golden 30 seconds.">
+  <meta property="og:description" content="Paste any video link. We find the best moments and cut them into six ready-to-post 30-second clips.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Icon sprite -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-link" viewBox="0 0 24 24">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14M13 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="4" y="10" width="16" height="11" rx="2.5"/>
+      <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+    </symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24">
+      <path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9L11 3z" fill="currentColor" stroke="none"/>
+      <path d="M19 14l.9 2.4L22 17l-2.1.6L19 20l-.9-2.4L16 17l2.1-.6L19 14z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5l4.5 4.5L19 7.5"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5"/>
+      <path d="M4 20h16"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 11v5"/>
+      <circle cx="12" cy="7.6" r=".9" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-scissors" viewBox="0 0 24 24">
+      <circle cx="6" cy="6" r="3"/>
+      <path d="M8.12 8.12L12 12"/>
+      <path d="M20 4L8.12 15.88"/>
+      <circle cx="6" cy="18" r="3"/>
+      <path d="M14.8 14.8L20 20"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v5l3.2 2"/>
+    </symbol>
+    <symbol id="i-film" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="3"/>
+      <path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <path d="M9.2 6.6v10.8a.7.7 0 0 0 1.07.6l8.3-5.4a.7.7 0 0 0 0-1.2l-8.3-5.4a.7.7 0 0 0-1.07.6z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24">
+      <path d="M6 12h12"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 6v12M6 12h12"/>
+    </symbol>
+  </svg>
+
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-glow ambient-glow-one"></span>
+    <span class="ambient-glow ambient-glow-two"></span>
+    <span class="ambient-grain"></span>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" id="brandLink" aria-label="Golden 30 — home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="36" height="36">
+            <defs>
+              <linearGradient id="brandGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffe29a"/>
+                <stop offset=".55" stop-color="#f3c454"/>
+                <stop offset="1" stop-color="#d79a2b"/>
+              </linearGradient>
+            </defs>
+            <rect x="1.5" y="1.5" width="33" height="33" rx="11" fill="url(#brandGold)"/>
+            <circle cx="10" cy="10" r="1.5" fill="#17130a" opacity=".42"/>
+            <circle cx="26" cy="26" r="1.5" fill="#17130a" opacity=".42"/>
+            <path d="M14.2 11.2v13.6a.8.8 0 0 0 1.22.68l10.4-6.8a.8.8 0 0 0 0-1.36L15.42 10.52a.8.8 0 0 0-1.22.68z" fill="#17130a"/>
+          </svg>
+        </span>
+        <span class="brand-word">Golden <em>30</em></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="nav-link" href="#how">How it works</a>
+        <span class="engine-pill" id="enginePill" title="Golden 30 runs on this computer.">
+          <span class="engine-dot" aria-hidden="true"></span>
+          <span id="engineText">Private by default</span>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-frame hero-frame-back"></div>
+        <div class="hero-frame hero-frame-front">
+          <span class="frame-hole"></span><span class="frame-hole"></span><span class="frame-hole"></span>
+          <span class="frame-hole"></span><span class="frame-hole"></span><span class="frame-hole"></span>
+        </div>
+        <div class="hero-reel">
+          <span class="reel-label">REEL 01</span>
+          <span class="reel-time">00:00:30</span>
+        </div>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow hero-reveal hero-reveal-1"><span class="eyebrow-line" aria-hidden="true"></span> Short-form, minus the scrubbing</p>
+          <h1 class="hero-title hero-reveal hero-reveal-2" id="heroTitle">One link.<br>Six <em>golden</em><br>30 seconds.</h1>
+          <p class="hero-lede hero-reveal hero-reveal-3">Paste any video link. Golden 30 watches, listens, and cuts the six most shareable moments — six ready-to-post clips, each exactly 30 seconds long.</p>
+          <ul class="hero-points hero-reveal hero-reveal-4">
+            <li>
+              <span class="point-icon" aria-hidden="true"><svg width="16" height="16"><use href="#i-link"/></svg></span>
+              <span>YouTube, Shorts, podcasts &amp; direct video links</span>
+            </li>
+            <li>
+              <span class="point-icon" aria-hidden="true"><svg width="16" height="16"><use href="#i-sparkle"/></svg></span>
+              <span>AI finds the hook, the arc and the cleanest cut</span>
+            </li>
+            <li>
+              <span class="point-icon" aria-hidden="true"><svg width="16" height="16"><use href="#i-download"/></svg></span>
+              <span>Six download-ready MP4s — no watermark, no timeline</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero-action hero-reveal hero-reveal-3">
+          <form class="composer" id="clipForm" novalidate>
+            <div class="composer-head">
+              <label class="field-label" for="urlInput">Drop a video link</label>
+              <span class="composer-stamp"><svg width="13" height="13" aria-hidden="true"><use href="#i-clock"/></svg> <span id="clipStamp">6 clips × 30 sec</span></span>
+            </div>
+
+            <div class="url-field">
+              <span class="url-icon" aria-hidden="true"><svg width="20" height="20"><use href="#i-link"/></svg></span>
+              <input
+                id="urlInput"
+                name="url"
+                type="text"
+                inputmode="url"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                enterkeyhint="go"
+                placeholder="https://youtube.com/watch?v=…"
+                aria-describedby="urlHint formError"
+              >
+              <button class="clear-btn" id="clearBtn" type="button" aria-label="Clear link" hidden>
+                <svg width="16" height="16" aria-hidden="true"><use href="#i-close"/></svg>
+              </button>
+            </div>
+            <p class="url-hint" id="urlHint">Paste a public link. Press Enter and we'll take it from there.</p>
+
+            <fieldset class="frame-picker">
+              <legend>Output frame</legend>
+              <div class="frame-options">
+                <label class="frame-option">
+                  <input type="radio" name="format" value="original" checked>
+                  <span class="frame-chip">
+                    <span class="frame-glyph frame-glyph-wide" aria-hidden="true"></span>
+                    <span class="frame-copy"><strong>Original</strong><small>Keep the full picture</small></span>
+                  </span>
+                </label>
+                <label class="frame-option">
+                  <input type="radio" name="format" value="vertical">
+                  <span class="frame-chip">
+                    <span class="frame-glyph frame-glyph-tall" aria-hidden="true"></span>
+                    <span class="frame-copy"><strong>Vertical 9:16</strong><small>Made for Shorts, Reels, TikTok</small></span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="stepper-row">
+              <div class="stepper-copy">
+                <span class="field-label" id="clipCountLabel">How many clips</span>
+                <small>Between 1 and 20 golden moments</small>
+              </div>
+              <div class="stepper" role="group" aria-labelledby="clipCountLabel">
+                <button class="stepper-btn" id="clipMinus" type="button" aria-label="Fewer clips">
+                  <svg width="16" height="16" aria-hidden="true"><use href="#i-minus"/></svg>
+                </button>
+                <output class="stepper-value" id="clipCountValue" aria-live="polite">6</output>
+                <input type="hidden" name="clipCount" id="clipCountInput" value="6">
+                <button class="stepper-btn" id="clipPlus" type="button" aria-label="More clips">
+                  <svg width="16" height="16" aria-hidden="true"><use href="#i-plus"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-large submit-btn" id="submitBtn" type="submit">
+              <span class="btn-label">Find my golden clips</span>
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <svg class="btn-icon" width="20" height="20" aria-hidden="true"><use href="#i-arrow"/></svg>
+            </button>
+
+            <p class="form-error" id="formError" role="alert" hidden></p>
+
+            <div class="composer-foot">
+              <span class="foot-item"><svg width="14" height="14" aria-hidden="true"><use href="#i-lock"/></svg> Runs on this computer</span>
+              <span class="foot-item">MP4 <span class="foot-dot">·</span> No watermark</span>
+            </div>
+          </form>
+
+          <div class="sample-row">
+            <span>No link handy?</span>
+            <button class="text-btn sample-btn" type="button" data-sample="https://www.youtube.com/watch?v=Y6bbMQXQ180">
+              Try a 4-minute TED talk <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE: processing / result / error -->
+    <section class="workspace container" id="workspace" aria-live="off" hidden>
+      <!-- Processing -->
+      <div class="processing-card" id="processingCard" hidden>
+        <div class="processing-top">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> <span id="processingKicker">Now clipping</span></p>
+            <h2 class="processing-title" id="processingTitle">Getting your clip ready.</h2>
+            <p class="processing-message" id="processingMessage" role="status" aria-live="polite">Queued…</p>
+          </div>
+          <div class="processing-percent" id="progressPercent" aria-hidden="true">0%</div>
+        </div>
+
+        <div class="source-chip" id="processingSource" hidden>
+          <span class="source-chip-icon" aria-hidden="true"><svg width="16" height="16"><use href="#i-film"/></svg></span>
+          <span class="source-chip-text">
+            <strong id="processingSourceTitle"></strong>
+            <small id="processingSourceMeta"></small>
+          </span>
+        </div>
+
+        <div class="progress-track" id="progressBar" role="progressbar" aria-label="Clip progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="processing-body">
+          <ol class="steps" id="steps" aria-label="Clip creation steps">
+            <li class="step" data-stage="fetching">
+              <span class="step-num">01</span>
+              <span class="step-copy"><strong>Fetch the video</strong><small>Pulling a clean, high-quality copy</small></span>
+              <span class="step-state" aria-hidden="true">
+                <span class="step-spin"></span>
+                <svg class="step-check" width="18" height="18"><use href="#i-check"/></svg>
+              </span>
+            </li>
+            <li class="step" data-stage="transcribing">
+              <span class="step-num">02</span>
+              <span class="step-copy"><strong>Listen closely</strong><small>Transcribing every word with timestamps</small></span>
+              <span class="step-state" aria-hidden="true">
+                <span class="step-spin"></span>
+                <svg class="step-check" width="18" height="18"><use href="#i-check"/></svg>
+              </span>
+            </li>
+            <li class="step" data-stage="analyzing">
+              <span class="step-num">03</span>
+              <span class="step-copy"><strong>Spot the golden moment</strong><small>Weighing the hook, the arc and the energy</small></span>
+              <span class="step-state" aria-hidden="true">
+                <span class="step-spin"></span>
+                <svg class="step-check" width="18" height="18"><use href="#i-check"/></svg>
+              </span>
+            </li>
+            <li class="step" data-stage="rendering">
+              <span class="step-num">04</span>
+              <span class="step-copy"><strong>Cut your golden clips</strong><small>Rendering clean, ready-to-post MP4s</small></span>
+              <span class="step-state" aria-hidden="true">
+                <span class="step-spin"></span>
+                <svg class="step-check" width="18" height="18"><use href="#i-check"/></svg>
+              </span>
+            </li>
+          </ol>
+
+          <aside class="signal-card" aria-hidden="true">
+            <div class="signal-head">
+              <span>LIVE SCAN</span>
+              <span class="signal-rec"><i></i> REC</span>
+            </div>
+            <div class="signal-bars" id="signalBars"></div>
+            <div class="signal-foot">
+              <span>HOOK</span><span>ARC</span><span>ENERGY</span>
+            </div>
+          </aside>
+        </div>
+
+        <p class="processing-tip">Keep this tab open. Longer videos can take a few minutes — the first run also downloads the speech model.</p>
+      </div>
+
+      <!-- Error -->
+      <div class="error-card" id="errorCard" hidden>
+        <div class="error-mark" aria-hidden="true">!</div>
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> That link didn't work</p>
+        <h2 class="error-title" id="errorTitle">We couldn't make this clip.</h2>
+        <p class="error-message" id="errorMessage" role="alert"></p>
+        <div class="error-actions">
+          <button class="btn btn-primary" id="retryBtn" type="button">
+            <span class="btn-label">Try this link again</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+          <button class="btn btn-ghost" id="errorNewBtn" type="button">Use a different link</button>
+        </div>
+        <p class="error-hint">Some videos are private, region-locked or need a sign-in. A public YouTube link or direct <code>.mp4</code> works best.</p>
+      </div>
+
+      <!-- Result -->
+      <div class="result" id="resultView" hidden>
+        <div class="result-head">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> <span id="resultKicker">Your golden 30</span></p>
+            <h2 class="result-heading" id="resultHeading" tabindex="-1">We found <em>the moment.</em></h2>
+          </div>
+          <button class="btn btn-ghost btn-quiet" id="newClipTop" type="button">
+            <svg width="16" height="16" aria-hidden="true"><use href="#i-scissors"/></svg>
+            Cut another video
+          </button>
+        </div>
+
+        <div class="result-grid">
+          <div class="player-col">
+            <div class="player-shell" id="playerShell">
+              <video id="clipVideo" controls playsinline preload="metadata"></video>
+              <div class="player-loading" id="playerLoading">
+                <span class="spinner spinner-light" aria-hidden="true"></span>
+                <span id="playerLoadingText">Loading your clip…</span>
+              </div>
+              <span class="player-badge" id="playerBadge">Top pick</span>
+            </div>
+
+            <div class="player-meta">
+              <p class="source-line">
+                <span class="source-kicker">From</span>
+                <span class="source-title" id="sourceTitle"></span>
+                <span class="source-uploader" id="sourceUploaderWrap"><span class="source-dot">·</span><span id="sourceUploader"></span></span>
+              </p>
+              <div class="player-actions">
+                <a class="btn btn-primary btn-download" id="downloadBtn" href="#" download>
+                  <svg width="18" height="18" aria-hidden="true"><use href="#i-download"/></svg>
+                  <span class="download-copy"><strong id="downloadLabel">Download MP4</strong><small id="downloadSub">30 sec · no watermark</small></span>
+                </a>
+                <button class="btn btn-ghost btn-quiet" id="newClipSide" type="button">Cut another</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="pick-col" aria-label="Why this moment made the cut">
+            <div class="pick-card">
+              <div class="pick-top">
+                <span class="pick-pill" id="pickPill"><svg width="13" height="13" aria-hidden="true"><use href="#i-sparkle"/></svg><span id="pickPillText">Top pick</span></span>
+                <span class="timecode" id="clipTimecode">00:00 → 00:30</span>
+              </div>
+              <h3 class="pick-title" id="clipTitle"></h3>
+              <p class="pick-reason" id="clipReason"></p>
+
+              <blockquote class="pick-quote" id="clipQuote" hidden>
+                <p id="clipExcerpt"></p>
+              </blockquote>
+              <button class="text-btn quote-toggle" id="quoteToggle" type="button" hidden>Read the full moment</button>
+
+              <dl class="pick-details">
+                <div><dt>Source length</dt><dd id="sourceDuration"></dd></div>
+                <div><dt>Clip length</dt><dd id="clipDuration"></dd></div>
+                <div><dt>Frame</dt><dd id="clipFrame"></dd></div>
+              </dl>
+
+              <p class="analysis-note" id="analysisNote" hidden>
+                <svg width="15" height="15" aria-hidden="true"><use href="#i-info"/></svg>
+                <span id="analysisNoteText"></span>
+              </p>
+            </div>
+          </aside>
+        </div>
+
+        <section class="alts" id="altsSection" aria-labelledby="altsHeading" hidden>
+          <div class="alts-head">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> More where that came from</p>
+              <h3 class="alts-heading" id="altsHeading">More clips from this video.</h3>
+            </div>
+            <p class="alts-sub">Every clip is already cut. Play another one in the player above, or download its MP4 below.</p>
+          </div>
+          <div class="alt-grid" id="altGrid"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="method" id="how" aria-labelledby="howTitle">
+      <div class="container">
+        <div class="method-head">
+          <p class="eyebrow eyebrow-dark"><span class="eyebrow-line" aria-hidden="true"></span> The method</p>
+          <h2 class="method-title" id="howTitle">Thirty seconds, <em>carefully chosen.</em></h2>
+          <p class="method-lede">Most clipping tools make you scrub a timeline. Golden 30 does the watching for you — then hands you six stretches that make people stop scrolling.</p>
+        </div>
+
+        <div class="method-grid">
+          <article class="method-card">
+            <span class="method-num">01</span>
+            <h3>Drop the link</h3>
+            <p>Paste a YouTube video, Short, podcast episode or direct video URL. We fetch only the audio and the winning moments — videos up to 5 hours long.</p>
+            <span class="method-tag">Takes one paste</span>
+          </article>
+          <article class="method-card">
+            <span class="method-num">02</span>
+            <h3>We listen for the peak</h3>
+            <p>Golden 30 transcribes the audio with timestamps, then weighs the opening hook, the story arc, the pace and the energy to find the strongest 30-second windows.</p>
+            <span class="method-tag">Reads between the lines</span>
+          </article>
+          <article class="method-card">
+            <span class="method-num">03</span>
+            <h3>Cut. Download. Post.</h3>
+            <p>We cut each chosen moment into a clean MP4 — original frame or vertical 9:16 — so every clip is already ready to play and download.</p>
+            <span class="method-tag">Ready for the feed</span>
+          </article>
+        </div>
+
+        <figure class="method-quote">
+          <blockquote>“The best clip isn't the loudest moment. It's the one that makes someone stop, lean in, and wish it were longer.”</blockquote>
+          <figcaption>The Golden 30 rule</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/" id="brandLinkFooter" aria-label="Golden 30 — home">
+          <span class="brand-mark brand-mark-small" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="30" height="30">
+              <rect x="1.5" y="1.5" width="33" height="33" rx="11" fill="#f3c454"/>
+              <path d="M14.2 11.2v13.6a.8.8 0 0 0 1.22.68l10.4-6.8a.8.8 0 0 0 0-1.36L15.42 10.52a.8.8 0 0 0-1.22.68z" fill="#17130a"/>
+            </svg>
+          </span>
+          <span class="brand-word">Golden <em>30</em></span>
+        </a>
+        <p>One link. Six moments. Thirty seconds each.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#how">How it works</a>
+        <button class="footer-link-btn sample-btn" type="button" data-sample="https://www.youtube.com/watch?v=Y6bbMQXQ180">Try a sample</button>
+        <a href="#main">Back to top</a>
+      </div>
+    </div>
+    <div class="container footer-legal">
+      <p>Only clip videos you own or have permission to use. Golden 30 runs on this computer and doesn't publish your clips. If you connect an AI key, transcript text is sent to that provider to rank moments.</p>
+      <p class="footer-version">Golden 30 <span aria-hidden="true">·</span> v1.0</p>
+    </div>
+  </footer>
+
+  <!-- Alt card template -->
+  <template id="altCardTemplate">
+    <article class="alt-card">
+      <div class="alt-top">
+        <span class="alt-index"></span>
+        <span class="timecode alt-time"></span>
+      </div>
+      <h4 class="alt-title"></h4>
+      <p class="alt-reason"></p>
+      <div class="alt-foot">
+        <span class="alt-meta"></span>
+        <div class="alt-actions">
+          <button class="btn btn-small btn-outline alt-btn alt-play" type="button">
+            <svg width="14" height="14" aria-hidden="true"><use href="#i-play"/></svg>
+            <span class="btn-label">Play</span>
+          </button>
+          <a class="btn btn-small btn-ghost alt-download" href="#" download>
+            <svg width="14" height="14" aria-hidden="true"><use href="#i-download"/></svg>
+            <span class="btn-label">MP4</span>
+          </a>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
