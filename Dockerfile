@@ -14,7 +14,7 @@ WORKDIR /app
 # ffmpeg is bundled by imageio-ffmpeg for cutting clips. The system packages
 # add ffprobe, which yt-dlp needs to fetch only the selected video parts.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ffmpeg \
+    && apt-get install -y --no-install-recommends ffmpeg nodejs \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt ./

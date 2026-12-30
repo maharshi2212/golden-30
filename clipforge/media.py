@@ -199,6 +199,42 @@ def _js_runtime_options() -> dict:
     return {"js_runtimes": runtimes, "remote_components": {"ejs:github"}}
 
 
+def _is_youtube_url(url: str) -> bool:
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    return host in {"youtu.be", "youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"} or host.endswith(".youtube.com")
+
+
+# YouTube player clients tried in order when one is stopped by a bot check.
+# Datacenter IPs (cloud hosts) often get "Sign in to confirm you're not a bot"
+# from the default web client; the app clients below usually still work.
+_YOUTUBE_CLIENT_FALLBACKS: tuple[str | None, ...] = (
+    None,
+    "android_vr",
+    "tv",
+    "web_safari",
+    "ios",
+    "mweb",
+    "web_embedded",
+    "android",
+)
+
+
+def _client_options(client: str | None) -> dict:
+    if not client:
+        return {}
+    return {"extractor_args": {"youtube": {"player_client": [client]}}}
+
+
+def _is_bot_check_error(exc: Exception) -> bool:
+    low = str(exc).lower()
+    return (
+        "sign in to confirm" in low
+        or "not a bot" in low
+        or "confirm you’re not a bot" in low
+        or "confirm you're not a bot" in low
+    )
+
+
 def _is_transient_download_error(exc: Exception) -> bool:
     low = str(exc).lower()
     if "sign in to confirm" in low or "not a bot" in low or "max-filesize" in low:
@@ -315,13 +351,28 @@ def _extract_metadata(url: str, settings: Settings, ffmpeg: str) -> tuple[dict, 
     if settings.cookies_file and Path(settings.cookies_file).is_file():
         common["cookiefile"] = settings.cookies_file
 
-    try:
-        with yt_dlp.YoutubeDL(common) as ydl:
-            meta = ydl.extract_info(url, download=False)
-    except DownloadError as exc:
-        raise _friendly_download_error(exc, url, settings) from exc
-    except Exception as exc:
-        raise _friendly_download_error(exc, url, settings) from exc
+    clients = _YOUTUBE_CLIENT_FALLBACKS if _is_youtube_url(url) and "cookiefile" not in common else (None,)
+    meta = None
+    last_exc: Exception | None = None
+    for client in clients:
+        attempt_opts = {**common, **_client_options(client)}
+        try:
+            with yt_dlp.YoutubeDL(attempt_opts) as ydl:
+                meta = ydl.extract_info(url, download=False)
+            if client:
+                log.info("YouTube client %s worked for %s", client, url)
+                common.update(_client_options(client))
+                if isinstance(meta, dict):
+                    meta["_g30_client"] = client
+            break
+        except Exception as exc:  # DownloadError or network error
+            last_exc = exc
+            if client != clients[-1] and _is_bot_check_error(exc):
+                log.info("YouTube client %s hit a bot check, trying next", client or "default")
+                continue
+            raise _friendly_download_error(exc, url, settings) from exc
+    if meta is None and last_exc is not None:
+        raise _friendly_download_error(last_exc, url, settings) from last_exc
 
     if not isinstance(meta, dict):
         raise ClipError("That link didn't return a video Golden 30 can work with.", code="no_video")
@@ -608,6 +659,10 @@ def download_sections(
     source_info = info if isinstance(info, dict) and info.get("formats") else None
     if source_info is None:
         source_info, _common = _extract_metadata(url, settings, ffmpeg)
+    chosen_extractor_args = {}
+    if isinstance(info, dict) and info.get("_g30_client"):
+        # Reuse the YouTube client that worked during metadata extraction.
+        chosen_extractor_args = _client_options(info["_g30_client"])
 
     total = max(1, len(ranges))
     for index in range(len(ranges)):
@@ -641,6 +696,7 @@ def download_sections(
             "restrictfilenames": True,
             "logger": _YdlLogger(),
             **_js_runtime_options(),
+            **chosen_extractor_args,
         }
         if settings.cookies_file and Path(settings.cookies_file).is_file():
             opts["cookiefile"] = settings.cookies_file
