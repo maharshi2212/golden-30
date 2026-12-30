@@ -6,27 +6,26 @@ Paste a video link and get its best 30 seconds as an MP4.
 
 Run `python start.py`. The app opens at http://127.0.0.1:3000.
 
-## Deploy free on Render (uses GitHub)
+## Deploy free on Back4App Containers (Docker, GitHub)
 
-1. Make a GitHub account and a classic token with the `repo` scope:
-   https://github.com/settings/tokens
-2. Make a Render account and an API key:
-   https://dashboard.render.com/u/settings#api-keys
-3. Run:
-   `python deploy_render.py --github-token ghp_... --render-key rnd_...`
+1. Make a free Back4App account: https://www.back4app.com/
+2. Open the Back4App dashboard and create a **Container** app.
+3. Connect your GitHub account and choose the repository `golden-30`.
+4. Set the container port to `7860` and the health check path to `/api/health`.
+5. Add these environment variables in the Back4App dashboard:
+   - `HOST` = `0.0.0.0`
+   - `DATA_DIR` = `/app/data`
+   - `OPEN_BROWSER` = `0`
+   - `WHISPER_MODEL` = `tiny`
+   - `RENDER_WORKERS` = `1`
+   - `RELEASE_WHISPER` = `1`
+   - `CLIP_HEIGHT` = `1080`
+   - `YTDLP_COOKIES_B64` = your YouTube cookies in base64 (optional, for YouTube links)
+6. Deploy. Back4App builds the `Dockerfile` and gives you a public URL.
 
-The script makes a public GitHub repo `golden-30`, pushes this folder (without
-`data/` and `.env`), makes a free Render web service from `render.yaml`
-(Docker), and prints your site URL.
-
-- On the free server the app uses Whisper `tiny`. Add a `GROQ_API_KEY` in the
-  Render dashboard for fast transcription and AI ranking. Free key:
-  https://console.groq.com/keys.
-- Render sleeps the free service after 15 minutes without visits. The first
-  visit wakes it, and this takes about one minute.
-- The free server has 512 MB memory. Very long or 4K videos may fail there.
+- The free server uses Whisper `tiny`. Add a `GROQ_API_KEY` for fast transcription. Free key: https://console.groq.com/keys.
+- Files in `data/` are temporary and are lost when the server restarts.
 
 ## Notes
 
-- Files in `data/` are temporary and are lost when the server restarts.
 - One video takes up to the limit set by `MAX_VIDEO_MINUTES` (default 300).

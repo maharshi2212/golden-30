@@ -7,4 +7,3 @@ deploy_koyeb.py
 .venv/
 venv/
 .cloud-attachments/
-deploy_render.py
