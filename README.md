@@ -6,6 +6,14 @@ Paste a video link and get its best 30 seconds as an MP4.
 
 Run `python start.py`. The app opens at http://127.0.0.1:3000.
 
+## Public URL (local tunnel)
+
+The app is also reachable at:
+https://maharshi2212golden30.loca.lt
+
+Run the tunnel with:
+`npx localtunnel --port 3000 --subdomain maharshi2212golden30`
+
 ## Deploy free on Back4App Containers (Docker, GitHub)
 
 1. Make a free Back4App account: https://www.back4app.com/
